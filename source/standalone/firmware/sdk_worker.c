@@ -379,10 +379,11 @@ static void worker(void *p){
             mttl_sdk_settings_status(current.storage);
             current.hardware_ready=device.hardware.verified&&!device.control.fault;
             current.meter_initialized=mttl_sdk_meter_initialized();current.meter_reads=mttl_sdk_meter_reads();
+            {mttl_energy_diagnostics energy;unsigned ch;mttl_sdk_energy_diagnostics(&device.settings,&energy);for(ch=0;ch<4;ch++){current.energy_accepted_raw[ch]=energy.accepted_raw[ch];current.energy_suspect_raw[ch]=energy.suspect_raw[ch];current.energy_rejected_events[ch]=energy.rejected_events[ch];current.energy_pending[ch]=energy.pending[ch];current.energy_last_event[ch]=energy.last_event[ch];}}
             current.energy_restore_pending=(uint8_t)mttl_sdk_energy_restore_pending();
             current.energy_saved_mask=(uint8_t)mttl_sdk_energy_saved_mask();current.energy_loaded_mask=(uint8_t)mttl_sdk_energy_loaded_mask();current.energy_save_count=mttl_sdk_energy_save_count();current.energy_save_failures=mttl_sdk_energy_save_failures();
             current.heap_free_bytes=(uint32_t)xPortGetFreeHeapSize();current.heap_min_free_bytes=(uint32_t)xPortGetMinimumEverFreeHeapSize();current.worker_observed_stack_descent_bytes=mttl_sdk_memory_stack_descent();
-            {unsigned mask;mttl_sdk_meter_energy_snapshot(current.energy_raw,&mask);current.energy_reads=(uint8_t)mask;}
+            {unsigned mask;mttl_sdk_meter_energy_snapshot(current.energy_raw,&mask,0);current.energy_reads=(uint8_t)mask;}
             current.state=life.network.state;current.ip=life.network.state==MTTL_NET_AP?0xc0a80401u:life.network.ip;current.uptime_ms=clock_ms(0);
             if(life.network.state!=MTTL_NET_ONLINE)cached_rssi_valid=0;
             else if(!rssi_polled_at||(uint32_t)(current.uptime_ms-rssi_polled_at)>=2000){

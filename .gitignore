@@ -1,0 +1,4 @@
+# Local firmware build outputs and injected local SDK references
+source/standalone/results/
+source/standalone/__pycache__/
+source/work/

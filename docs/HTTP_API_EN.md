@@ -2,7 +2,7 @@
 
 [한국어](HTTP_API.md) | English · [Project](../README_EN.md)
 
-This documents the API used by the dashboard in the current public firmware, 2.1.1. Local programs can call it without an MQTT broker. This documentation update does not change firmware behavior.
+This documents the API used by the dashboard in the current public firmware, 2.1.2. Local programs can call it without an MQTT broker. This documentation update does not change firmware behavior.
 
 ## Requirements
 
@@ -70,6 +70,11 @@ Successful response:
 
 - `GET /api/device`: logical channel states (`on`) and measurements. `on:null` means unknown. This does not guarantee the physical contact position.
 - `GET /api/status`: network and metering diagnostics.
+- `GET /api/energy`: saved energy state and raw-counter anomaly diagnostics. `suspect_raw`, `pending`, `rejected_events` and `last_event` are RAM-only and reset on reboot. Existing cumulative totals are not automatically corrected.
 - `GET /api/control`: control diagnostics (`sequence`, `wait_ms`, `run_ms`, `busy`) only; no relay switching. No per-request completion acknowledgement ID is provided.
 
 The public firmware does not currently provide `/api/relay?ch=1&state=1` URL-based control. A request timeout does not prove the command was not accepted: check state rather than retrying blindly. Avoid flooding or unlimited retries.
+
+### Energy anomaly event codes (`GET /api/energy`)
+
+`pending`: `0`=none, `1`=large increase under confirmation, `2`=decrease/reset under confirmation, `3`=counter wrap under confirmation. `last_event`: `0`=none, `1`=large increase detected, `2`=decrease detected, `3`=raw checkpoint rebased, `4`=reset confirmed, `5`=wrap confirmed. `rejected_events` counts quarantined events for that channel since boot and resets after reboot.

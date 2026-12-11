@@ -21,7 +21,7 @@ static void ota_redirect(struct httpd_conn *c){
  httpd_conn_close(c);
 }
 extern int mttl_httpd_stopped(void);
-static const char version[]="{\"version\":\"2.1.1\"}";
+static const char version[]="{\"version\":\"2.1.2\"}";
 static void response(struct httpd_conn *connection,const char *body,size_t length,char *type){
     if(httpd_response_write_header_start(connection,"200 OK",type,length)<0 ||
        httpd_response_write_header(connection,"Cache-Control","no-store")<0 ||
@@ -96,7 +96,7 @@ static void memory_page(struct httpd_conn *c){
 }
 static void energy_page(struct httpd_conn *c){
  mttl_worker_status status;int size;mttl_sdk_status_snapshot(&status);
- size=snprintf(json,sizeof(json),"{\"loaded_mask\":%u,\"saved_mask\":%u,\"restore_pending\":%u,\"save_count\":%lu,\"save_failures\":%lu}",(unsigned)status.energy_loaded_mask,(unsigned)status.energy_saved_mask,(unsigned)status.energy_restore_pending,(unsigned long)status.energy_save_count,(unsigned long)status.energy_save_failures);
+ size=snprintf(json,sizeof(json),"{\"loaded_mask\":%u,\"saved_mask\":%u,\"restore_pending\":%u,\"save_count\":%lu,\"save_failures\":%lu,\"accepted_raw\":[%lu,%lu,%lu,%lu],\"suspect_raw\":[%lu,%lu,%lu,%lu],\"rejected_events\":[%lu,%lu,%lu,%lu],\"pending\":[%u,%u,%u,%u],\"last_event\":[%u,%u,%u,%u]}",(unsigned)status.energy_loaded_mask,(unsigned)status.energy_saved_mask,(unsigned)status.energy_restore_pending,(unsigned long)status.energy_save_count,(unsigned long)status.energy_save_failures,(unsigned long)status.energy_accepted_raw[0],(unsigned long)status.energy_accepted_raw[1],(unsigned long)status.energy_accepted_raw[2],(unsigned long)status.energy_accepted_raw[3],(unsigned long)status.energy_suspect_raw[0],(unsigned long)status.energy_suspect_raw[1],(unsigned long)status.energy_suspect_raw[2],(unsigned long)status.energy_suspect_raw[3],(unsigned long)status.energy_rejected_events[0],(unsigned long)status.energy_rejected_events[1],(unsigned long)status.energy_rejected_events[2],(unsigned long)status.energy_rejected_events[3],(unsigned)status.energy_pending[0],(unsigned)status.energy_pending[1],(unsigned)status.energy_pending[2],(unsigned)status.energy_pending[3],(unsigned)status.energy_last_event[0],(unsigned)status.energy_last_event[1],(unsigned)status.energy_last_event[2],(unsigned)status.energy_last_event[3]);
  if(size<0||(size_t)size>=sizeof(json)){httpd_response_internal_server_error(c,0);httpd_conn_close(c);return;}send(c,json,size,"application/json");
 }
 static int origin_ok(struct httpd_conn *c){char *origin=0,wanted[48];int valid;mttl_worker_status status;mttl_sdk_status_snapshot(&status);if((status.state!=MTTL_NET_AP&&status.state!=MTTL_NET_ONLINE)||!status.ip)return 0;snprintf(wanted,sizeof(wanted),"http://%lu.%lu.%lu.%lu",(unsigned long)(status.ip>>24),(unsigned long)((status.ip>>16)&255),(unsigned long)((status.ip>>8)&255),(unsigned long)(status.ip&255));httpd_request_get_header_field(c,"Origin",&origin);valid=origin&&!strcmp(origin,wanted);if(origin)httpd_free(origin);return valid;}
@@ -131,7 +131,7 @@ cleanup:
 static void info(struct httpd_conn *c){send(c,version,sizeof(version)-1,"application/json");}
 #ifdef MTTL_OTA_TEST
 static void ota_status(struct httpd_conn *c){
-    uint32_t active=mttl_sdk_ota_probe();int n=snprintf(json,sizeof(json),"{\"version\":\"2.1.1\",\"build_id\":\"" MTTL_OTA_BUILD_ID "\",\"ota_ready\":%s,\"active_slot\":%lu,\"settings_persistent\":%s,\"restore_versions\":[\"1.0.66\",\"1.0.68\"]}",active?"true":"false",(unsigned long)active,mttl_sdk_settings_persistent()?"true":"false");
+    uint32_t active=mttl_sdk_ota_probe();int n=snprintf(json,sizeof(json),"{\"version\":\"2.1.2\",\"build_id\":\"" MTTL_OTA_BUILD_ID "\",\"ota_ready\":%s,\"active_slot\":%lu,\"settings_persistent\":%s,\"restore_versions\":[\"1.0.66\",\"1.0.68\"]}",active?"true":"false",(unsigned long)active,mttl_sdk_settings_persistent()?"true":"false");
     if(n>0&&(size_t)n<sizeof(json))send(c,json,n,"application/json");else{httpd_response_internal_server_error(c,0);httpd_conn_close(c);}
 }
 static int ota_access(struct httpd_conn *c){

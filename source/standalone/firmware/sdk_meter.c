@@ -7,7 +7,7 @@
 static gpio_t pins[4];static const uint8_t selectors[4]={0x25,0x24,0x20,0x21};
 static uint8_t started,initialized,reads,next;static uint32_t polled_at;
 static mttl_meter_power_state power_state;static mttl_meter_power_input power_input;
-static uint8_t energy_reads;static uint32_t energy_raw[4];
+static uint8_t energy_reads;static uint32_t energy_raw[4],energy_sequence[4];
 static uint8_t protection_event,temperature_reads,round_current,round_power,last_channel;
 unsigned mttl_sdk_meter_protection(const mttl_hardware_samples *s,const mttl_protection_config *c,mttl_protection_state *p){
  unsigned reason=0,valid=0,i;int32_t current=0,power=0;uint8_t event=protection_event;protection_event=0;
@@ -33,7 +33,7 @@ static mttl_meter_bus bus={0,line,sense,delay,3};
 static uint32_t be24(const uint8_t *p){return ((uint32_t)p[0]<<16)|((uint32_t)p[1]<<8)|p[2];}
 unsigned mttl_sdk_meter_initialized(void){return initialized;}
 unsigned mttl_sdk_meter_reads(void){return reads;}
-void mttl_sdk_meter_energy_snapshot(uint32_t raw[4],unsigned *mask){memcpy(raw,energy_raw,sizeof(energy_raw));*mask=energy_reads;}
+void mttl_sdk_meter_energy_snapshot(uint32_t raw[4],unsigned *mask,uint32_t sequence[4]){memcpy(raw,energy_raw,sizeof(energy_raw));if(sequence)memcpy(sequence,energy_sequence,sizeof(energy_sequence));*mask=energy_reads;}
 void mttl_sdk_meter_tick(mttl_hardware_samples *samples,uint32_t now){
 #ifdef MTTL_SENSOR_TEST
  unsigned i,ch;uint8_t data[9];int32_t temperature;uint32_t raw_current;int ok;
@@ -66,7 +66,7 @@ void mttl_sdk_meter_tick(mttl_hardware_samples *samples,uint32_t now){
   else mttl_hardware_sample(&samples->total_power,0,0,now);
  }
  if(service_network)service_network();
- memset(data,0,sizeof(data));energy_reads&=~(1u<<ch);if(mttl_meter_bus_read(&bus,ch,0x83,data,3)){energy_raw[ch]=be24(data);energy_reads|=1u<<ch;}
+ memset(data,0,sizeof(data));energy_reads&=~(1u<<ch);if(mttl_meter_bus_read(&bus,ch,0x83,data,3)){energy_raw[ch]=be24(data);energy_reads|=1u<<ch;++energy_sequence[ch];}
  {int32_t total;if(mttl_current_sum(samples->current,now,MTTL_SENSOR_MAX_AGE_MS,&total))mttl_hardware_sample(&samples->total_current,1,total,now);else mttl_hardware_sample(&samples->total_current,0,0,now);}
  /* sdk_energy turns this raw counter snapshot into persisted cumulative energy. */
  if(service_network)service_network();

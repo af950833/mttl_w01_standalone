@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2.1.1",
+  "version": "2.1.2",
   "builder_minimum": "1.0.0",
   "entry": "build.py",
   "purpose": "Firmware source snapshot for Builder 1.0.0"

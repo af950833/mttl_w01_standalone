@@ -17,11 +17,11 @@ MTTL-W01, without a separate backend or router DNAT.
 
 ### Firmware download
 
-**2.1.1 / build `33231c0032fa013b` · October 22, 2026**
+**2.1.2 / build `b71793841086e1a2` · December 11, 2026**
 
-[Download comMTTL-W01_2.1.1.fwr](firmware/comMTTL-W01_2.1.1.fwr)
+[Download comMTTL-W01_2.1.2.fwr](firmware/comMTTL-W01_2.1.2.fwr)
 
-SHA-256: `362f92df30f16fadcfd012ba20557ce58466f08706e99bca6cf6e1f67ae1ce9f`
+SHA-256: `402fa8307a42207707d75185e672f4314a740bb1a8be4abb44483f6bce60d9cd`
 
 > **First installation of 2.1.x:** Settings and energy from 2.0.x are not migrated. After reboot, join `MTTL-W01-SETUP` and reconfigure Wi-Fi and other settings. The device may not return to its old IP. Web downgrade to 2.0.x is unsupported; Recovery 1.0.0 does not support the new storage format.
 
@@ -70,7 +70,7 @@ Use [ttaengz's OTA tools](https://github.com/ttaengz/mttl-w01-matterbridge#펌�
 Download the **OTA tool**, not the separate Wi-Fi configuration tool. Follow the
 upstream instructions for supported operating systems and tool controls.
 
-1. Download this repository's `comMTTL-W01_2.1.1.fwr` and the OTA tool for your operating system.
+1. Download this repository's `comMTTL-W01_2.1.2.fwr` and the OTA tool for your operating system.
 2. Hold the stock device's main button for at least ten seconds to enter setup.
 3. Connect the PC to `TONLY_TAP_xxxxxxx`, using password `LGU_xxxxxxx` with the
    same suffix shown in the AP name.
@@ -202,7 +202,7 @@ OFF→ON starts the timer; OFF cancels it. Repeated ON commands do not restart i
 
 ## Firmware Builder 1.0.0 and source
 
-[Download Builder 1.0.0](https://github.com/af950833/mttl_w01_standalone/releases/tag/builder-v1.0.0) · [Firmware 2.1.1 and Source ZIP](https://github.com/af950833/mttl_w01_standalone/releases/tag/v2.1.1)
+[Download Builder 1.0.0](https://github.com/af950833/mttl_w01_standalone/releases/tag/builder-v1.0.0) · [Firmware 2.1.2 and Source ZIP](https://github.com/af950833/mttl_w01_standalone/releases/tag/v2.1.2)
 
 [Builder usage guide](builder/README_EN.md) · [Firmware source guide](source/README_EN.md)
 
@@ -220,6 +220,16 @@ If a problem during a firmware update makes web OTA unavailable, see the [ST Lin
 ![MTTL-W01 Recovery tool](recovery/docs/recovery-tool-1.0.0.png)
 
 ## Version History
+
+### 2.1.2 — December 11, 2026
+
+Validation details: [2.1.2 meter anomaly handling and build record](docs/validation-2.1.2.md)
+
+- Do not immediately add implausible increases or decreases in raw cumulative meter counters. Confirm anomalies using fresh per-channel samples so one bad read or transient change cannot spike the displayed total.
+- If a large positive jump persists, rebase the raw-counter checkpoint without adding the jump, then resume tracking plausible increments. Confirm a reset-like decrease after three stable, increasing samples and add the new epoch's raw value once. Handle 24-bit rollover separately.
+- Allow a generous 3000 W per-channel increase rate plus a 10 Wh margin. Expose suspect raw values, rejected-event counts, pending confirmation and the latest event through `/api/energy`. These diagnostics stay in RAM, reset on reboot and add no flash writes.
+- Existing stored cumulative totals are not automatically corrected or rolled back. A total that had already jumped will not be restored automatically by upgrading.
+- Firmware build and package round-trip/setup-path checks completed. The changed meter-anomaly handling has not yet been verified on a physical device; inspect `/api/energy` and channel totals after installation. Static stack-boundary gap is 1080 bytes, down from 2584 bytes in 2.1.1.
 
 ### 2.1.1 — October 22, 2026
 
